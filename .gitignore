@@ -1,0 +1,43 @@
+# ==============================
+# Environnement virtuel Python
+# ==============================
+.venv/
+venv/
+env/
+
+# ==============================
+# PyCharm / JetBrains IDE
+# ==============================
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# ==============================
+# Python - Fichiers kompilé
+# ==============================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+
+# ==============================
+# Outputs / Rezilta
+# ==============================
+outputs/
+
+# ==============================
+# Sistèm fichier Windows/Mac
+# ==============================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==============================
+# Variables d'environnement
+# ==============================
+.env
+*.env
