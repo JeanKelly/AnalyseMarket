@@ -1,0 +1,24 @@
+=== RAPPORT D'ANOMALIES — JOUR 2 ===
+Rédigé par : Lovecanne
+
+1. VALEURS NULLES
+   → Aucune valeur nulle détectée (Total = 0)
+   → Le CSV est complet
+
+2. TYPES DE COLONNES
+   → 'date'          : object (string) — À CONVERTIR en datetime
+→ 'produit'
+: object (string) — OK
+→ 'quantite'
+: int64
+— OK
+→ 'prix_unitaire' : int64
+— OK
+3. VALEURS ABERRANTES
+→ quantite min = 3, max = 22 — valeurs cohérentes
+→ prix_unitaire : 4 valeurs uniques (120, 150, 200, 300) — OK
+4. DOUBLONS
+→ 0 lignes en double — OK
+5. ACTION REQUISE POUR KELLY (Jour 3)
+→ Convertir la colonne 'date' de object en datetime
+→ Le reste des colonnes est déjà au bon type
