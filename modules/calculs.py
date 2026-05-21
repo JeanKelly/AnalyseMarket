@@ -93,3 +93,4 @@ def get_stats(df: pd.DataFrame) -> dict:
     print("=" * 50)
 
     return stats
+
