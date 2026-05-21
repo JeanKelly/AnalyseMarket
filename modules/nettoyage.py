@@ -120,3 +120,4 @@ def valider_donnees(df: pd.DataFrame) -> bool:
     print("  ✔ Données valides — aucune anomalie !")
     print("=" * 50)
     return True
+
