@@ -37,21 +37,19 @@ def generer_rapport(stats, champion, meilleur_jour):
 # ----------------------------------------------------------
 # PARTIE LOVECANNE
 # ----------------------------------------------------------
-
 def entete_rapport():
-    """Affiche l'en-tête du rapport avec date et heure."""
+    """Affiche l'en-tete du rapport avec date/heure."""
     maintenant = datetime.now()
-    date_str   = maintenant.strftime("%d/%m/%Y à %H:%M")
-
+    date_str = maintenant.strftime("%d/%m/%Y a %H:%M")
     print("\n" + "*" * 45)
     print("  Analyse des Ventes — Petit Commerce")
-    print(f"  Généré le : {date_str}")
+    print(f"  Genere le : {date_str}")
     print("*" * 45 + "\n")
 
 
 def pied_rapport():
     """Affiche le pied de rapport."""
     print("\n" + "=" * 45)
-    print("  Graphiques sauvegardés dans outputs/")
-    print("  Groupe Innovators — Université Inuka")
+    print("  Graphiques sauvegardes dans outputs/")
+    print("  Groupe Innovators — Universite Inuka")
     print("=" * 45 + "\n")
