@@ -132,3 +132,53 @@ def analyser_par_produit(df):
 
 def get_produit_champion(produits_df):
     return produits_df.iloc[0]["produit"]
+
+# ----------------------------------------------------------
+# PARTIE JEAN-KELLY — Jour 6
+# ----------------------------------------------------------
+def analyser_par_jour(df):
+    """Analyse des ventes par jour de la semaine."""
+    df = df.copy()
+    df["jour_semaine"] = df["date"].dt.day_name()
+    par_jour = (
+        df.groupby("jour_semaine")["revenu"]
+        .sum()
+        .reset_index()
+    )
+    par_jour.columns = ["jour", "revenu_total"]
+    print("=" * 50)
+    print("   VENTES PAR JOUR DE SEMAINE")
+    print("=" * 50)
+    print(par_jour.to_string(index=False))
+    print("=" * 50)
+    return par_jour
+
+def get_meilleur_jour(par_jour_df):
+    """Retourne le jour de la semaine le plus rentable."""
+    idx = par_jour_df["revenu_total"].idxmax()
+    return par_jour_df.loc[idx, "jour"]
+
+# ----------------------------------------------------------
+# PARTIE LOVECANNE — Jour 6
+# ----------------------------------------------------------
+def analyser_par_mois(df):
+    """Agrege les ventes mois par mois."""
+    df = df.copy()
+    df["mois"] = df["date"].dt.to_period("M")
+    par_mois = (
+        df.groupby("mois")["revenu"]
+        .sum()
+        .reset_index()
+    )
+    par_mois.columns = ["mois", "revenu_total"]
+
+    # Convertir Period en string pour Matplotlib
+    par_mois["mois"] = par_mois["mois"].astype(str)
+
+    print("=" * 50)
+    print("   VENTES PAR MOIS")
+    print("=" * 50)
+    print(par_mois.to_string(index=False))
+    print("=" * 50)
+
+    return par_mois
