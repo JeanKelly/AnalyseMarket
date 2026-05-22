@@ -94,3 +94,71 @@ def get_stats(df: pd.DataFrame) -> dict:
 
     return stats
 
+# ----------------------------------------------------------
+# PARTIE JEAN-KELLY — Jour 6
+# ----------------------------------------------------------
+
+def analyser_par_jour(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Analyse des ventes par jour de la semaine.
+
+    Retourne:
+        pd.DataFrame : revenu total par jour de semaine
+    """
+    df = df.copy()
+    df["jour_semaine"] = df["date"].dt.day_name()
+    par_jour = (
+        df.groupby("jour_semaine")["revenu"]
+          .sum()
+          .reset_index()
+    )
+    par_jour.columns = ["jour", "revenu_total"]
+
+    print("=" * 50)
+    print("   VENTES PAR JOUR DE SEMAINE")
+    print("=" * 50)
+    print(par_jour.to_string(index=False))
+    print("=" * 50)
+
+    return par_jour
+
+
+def get_meilleur_jour(par_jour_df: pd.DataFrame) -> str:
+    """
+    Retourne le jour de la semaine le plus rentable.
+
+    Retourne:
+        str : nom du meilleur jour
+    """
+    idx = par_jour_df["revenu_total"].idxmax()
+    return par_jour_df.loc[idx, "jour"]
+
+
+# ----------------------------------------------------------
+# PARTIE LOVECANNE — Jour 6
+# ----------------------------------------------------------
+
+def analyser_par_mois(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Agrège les ventes mois par mois.
+
+    Retourne:
+        pd.DataFrame : revenu total par mois
+    """
+    df = df.copy()
+    df["mois"] = df["date"].dt.to_period("M")
+    par_mois = (
+        df.groupby("mois")["revenu"]
+          .sum()
+          .reset_index()
+    )
+    par_mois.columns = ["mois", "revenu_total"]
+    par_mois["mois"] = par_mois["mois"].astype(str)
+
+    print("=" * 50)
+    print("   VENTES PAR MOIS")
+    print("=" * 50)
+    print(par_mois.to_string(index=False))
+    print("=" * 50)
+
+    return par_mois
