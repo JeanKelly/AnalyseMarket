@@ -94,3 +94,41 @@ def get_stats(df: pd.DataFrame) -> dict:
 
     return stats
 
+
+# ----------------------------------------------------------
+# PARTIE LOVECANNE — Jour 5
+# ----------------------------------------------------------
+def ajouter_parts(produits_df):
+    """Ajoute colonne part_pct (%) a chaque produit."""
+    produits_df = produits_df.copy()
+    total = produits_df["revenu_total"].sum()
+    produits_df["part_pct"] = (
+        produits_df["revenu_total"] / total * 100
+    ).round(2)
+
+    print("=" * 50)
+    print("   PARTS DE MARCHE (%)")
+    print("=" * 50)
+    print(produits_df.to_string(index=False))
+    print("=" * 50)
+
+    return produits_df
+
+def analyser_par_produit(df):
+    produits = (
+        df.groupby("produit")["revenu"]
+        .sum()
+        .reset_index()
+        .sort_values("revenu", ascending=False)
+    )
+    produits.columns = ["produit", "revenu_total"]
+    print("=" * 50)
+    print("   ANALYSE PAR PRODUIT")
+    print("=" * 50)
+    print(produits.to_string(index=False))
+    print("=" * 50)
+    return produits
+
+
+def get_produit_champion(produits_df):
+    return produits_df.iloc[0]["produit"]
