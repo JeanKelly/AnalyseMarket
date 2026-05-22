@@ -58,67 +58,7 @@ def revenu_max(df: pd.DataFrame) -> float:
     """
     return df["revenu"].max()
 
-# ----------------------------------------------------------
-# PARTIE JEAN-KELLY — Jour 5
-# ----------------------------------------------------------
 
-def analyser_par_produit(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Revenu total par produit, trié du plus au moins rentable.
-
-    Retourne:
-        pd.DataFrame : produits triés par revenu décroissant
-    """
-    produits = (
-        df.groupby("produit")["revenu"]
-          .sum()
-          .reset_index()
-          .sort_values("revenu", ascending=False)
-    )
-    produits.columns = ["produit", "revenu_total"]
-
-    print("=" * 50)
-    print("   ANALYSE PAR PRODUIT")
-    print("=" * 50)
-    print(produits.to_string(index=False))
-    print("=" * 50)
-
-    return produits
-
-
-def get_produit_champion(produits_df: pd.DataFrame) -> str:
-    """Retourne le nom du produit le plus rentable."""
-    return produits_df.iloc[0]["produit"]
-
-
-# ----------------------------------------------------------
-# PARTIE LOVECANNE — Jour 5
-# ----------------------------------------------------------
-
-def ajouter_parts(produits_df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Ajoute colonne part_pct (%) à chaque produit.
-
-    Retourne:
-        pd.DataFrame : avec colonne part_pct ajoutée
-    """
-    produits_df = produits_df.copy()
-    total = produits_df["revenu_total"].sum()
-    produits_df["part_pct"] = (
-        produits_df["revenu_total"] / total * 100
-    ).round(2)
-
-    print("=" * 50)
-    print("   PARTS DE MARCHÉ (%)")
-    print("=" * 50)
-    print(produits_df.to_string(index=False))
-    print("=" * 50)
-
-    return produits_df
-
-
-# ----------------------------------------------------------
-# PARTIE JEAN-KELLY — Jour 6
 # ----------------------------------------------------------
 # PARTIE LOVECANNE — get_stats()
 # ----------------------------------------------------------
@@ -154,71 +94,41 @@ def get_stats(df: pd.DataFrame) -> dict:
 
     return stats
 
-# ----------------------------------------------------------
-# PARTIE JEAN-KELLY — Jour 6
-# ----------------------------------------------------------
 
-def analyser_par_jour(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Analyse des ventes par jour de la semaine.
+# ----------------------------------------------------------
+# PARTIE LOVECANNE — Jour 5
+# ----------------------------------------------------------
+def ajouter_parts(produits_df):
+    """Ajoute colonne part_pct (%) a chaque produit."""
+    produits_df = produits_df.copy()
+    total = produits_df["revenu_total"].sum()
+    produits_df["part_pct"] = (
+        produits_df["revenu_total"] / total * 100
+    ).round(2)
 
-    Retourne:
-        pd.DataFrame : revenu total par jour de semaine
-    """
-    df = df.copy()
-    df["jour_semaine"] = df["date"].dt.day_name()
-    par_jour = (
-        df.groupby("jour_semaine")["revenu"]
-          .sum()
-          .reset_index()
+    print("=" * 50)
+    print("   PARTS DE MARCHE (%)")
+    print("=" * 50)
+    print(produits_df.to_string(index=False))
+    print("=" * 50)
+
+    return produits_df
+
+def analyser_par_produit(df):
+    produits = (
+        df.groupby("produit")["revenu"]
+        .sum()
+        .reset_index()
+        .sort_values("revenu", ascending=False)
     )
-    par_jour.columns = ["jour", "revenu_total"]
-
+    produits.columns = ["produit", "revenu_total"]
     print("=" * 50)
-    print("   VENTES PAR JOUR DE SEMAINE")
+    print("   ANALYSE PAR PRODUIT")
     print("=" * 50)
-    print(par_jour.to_string(index=False))
+    print(produits.to_string(index=False))
     print("=" * 50)
-
-    return par_jour
-
-
-def get_meilleur_jour(par_jour_df: pd.DataFrame) -> str:
-    """
-    Retourne le jour de la semaine le plus rentable.
-
-    Retourne:
-        str : nom du meilleur jour
-    """
-    idx = par_jour_df["revenu_total"].idxmax()
-    return par_jour_df.loc[idx, "jour"]
+    return produits
 
 
-# ----------------------------------------------------------
-# PARTIE LOVECANNE — Jour 6
-# ----------------------------------------------------------
-
-def analyser_par_mois(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Agrège les ventes mois par mois.
-
-    Retourne:
-        pd.DataFrame : revenu total par mois
-    """
-    df = df.copy()
-    df["mois"] = df["date"].dt.to_period("M")
-    par_mois = (
-        df.groupby("mois")["revenu"]
-          .sum()
-          .reset_index()
-    )
-    par_mois.columns = ["mois", "revenu_total"]
-    par_mois["mois"] = par_mois["mois"].astype(str)
-
-    print("=" * 50)
-    print("   VENTES PAR MOIS")
-    print("=" * 50)
-    print(par_mois.to_string(index=False))
-    print("=" * 50)
-
-    return par_mois
+def get_produit_champion(produits_df):
+    return produits_df.iloc[0]["produit"]
