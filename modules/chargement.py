@@ -19,22 +19,14 @@ def detecter_format(chemin: str) -> str:
     """
     Détecte automatiquement le format du fichier
     selon son extension.
-
-    Paramètre:
-        chemin (str) : chemin vers le fichier
-
-    Retourne:
-        str : 'csv', 'excel', 'txt' ou 'inconnu'
     """
     _, extension = os.path.splitext(chemin.lower())
-
     formats = {
         ".csv"  : "csv",
         ".txt"  : "txt",
         ".xlsx" : "excel",
         ".xls"  : "excel",
     }
-
     return formats.get(extension, "inconnu")
 
 
@@ -42,12 +34,6 @@ def charger_fichier(chemin: str) -> pd.DataFrame:
     """
     Charge n'importe quel fichier (CSV, TXT, Excel)
     et retourne un DataFrame pandas.
-
-    Paramètre:
-        chemin (str) : chemin vers le fichier
-
-    Retourne:
-        pd.DataFrame : données chargées, ou None si erreur
     """
     format_fichier = detecter_format(chemin)
 
@@ -56,7 +42,6 @@ def charger_fichier(chemin: str) -> pd.DataFrame:
             df = pd.read_csv(chemin)
 
         elif format_fichier == "txt":
-            # Essaye virgule, puis point-virgule, puis tabulation
             for separateur in [",", ";", "\t"]:
                 df = pd.read_csv(chemin, sep=separateur)
                 if df.shape[1] > 1:
@@ -84,29 +69,42 @@ def charger_fichier(chemin: str) -> pd.DataFrame:
         print(f"[ERREUR] Problème lors du chargement : {e}")
         return None
 
-
-def valider_colonnes(df: pd.DataFrame, colonnes: list) -> bool:
+def detecter_colonnes_supplementaires(df: pd.DataFrame) -> list:
     """
-    Vérifie que toutes les colonnes requises
-    sont présentes dans le DataFrame.
+    Détecte les colonnes présentes dans le fichier qui ne font
+    pas partie des colonnes requises par le projet.
 
-    Paramètres:
-        df      (DataFrame) : données chargées
-        colonnes (list)     : liste des colonnes requises
+    Paramètre:
+        df (DataFrame) : données chargées
 
     Retourne:
-        bool : True si toutes les colonnes sont présentes
+        list : noms des colonnes supplémentaires trouvées
     """
-    manquantes = [col for col in colonnes if col not in df.columns]
+    supplementaires = [c for c in df.columns if c not in COLONNES_REQUISES]
+    return supplementaires
+
+def valider_colonnes(df: pd.DataFrame) -> bool:
+    """
+    Vérifie que toutes les colonnes requises sont présentes
+    et que le fichier n'est pas vide.
+    """
+    manquantes = [c for c in COLONNES_REQUISES if c not in df.columns]
 
     if manquantes:
         print(f"[ERREUR] Colonnes manquantes : {manquantes}")
         print(f"  Colonnes trouvées : {list(df.columns)}")
         return False
 
+    if df.empty:
+        print("[ERREUR] Le fichier CSV est vide.")
+        return False
+
+    # Détecter les colonnes en plus (non bloquant)
+    extra = detecter_colonnes_supplementaires(df)
+    if extra:
+        print(f"[INFO] Colonnes supplémentaires détectées et ignorées : {extra}")
+
     return True
-
-
 def charger_donnees(chemin: str) -> pd.DataFrame:
     """
     Fonction principale — charge, valide et affiche
@@ -130,7 +128,7 @@ def charger_donnees(chemin: str) -> pd.DataFrame:
         return None
 
     # 2. Valider les colonnes requises
-    if not valider_colonnes(df, COLONNES_REQUISES):
+    if not valider_colonnes(df):
         return None
 
     # 3. Afficher le résumé
