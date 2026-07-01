@@ -2,7 +2,7 @@
 # FICHIER : app.py
 # AUTEUR  : Jean-Kelly
 # PROJET  : Analyse des Ventes — Université Inuka
-# VERSION : 1.0 — Interface graphique tkinter
+# VERSION : 3.0 — Interface graphique tkinter + Alertes + Scroll
 # =============================================================
 
 import tkinter as tk
@@ -24,6 +24,7 @@ from modules.graphiques import (
 from modules.rapport import (
     entete_rapport, generer_rapport, pied_rapport, exporter_pdf
 )
+from modules.alertes import verifier_alertes, afficher_alertes, exporter_alertes
 
 # ── Couleurs ──────────────────────────────────────────────
 BG        = "#F5F5F5"
@@ -33,28 +34,65 @@ GREEN     = "#2E7D32"
 WHITE     = "#FFFFFF"
 GREY      = "#EEEEEE"
 TEXT      = "#212121"
+ORANGE    = "#E65100"
+RED       = "#C62828"
 
 
 class AnalyseApp:
     def __init__(self, root):
-        self.root  = root
+        self.root           = root
         self.chemin_fichier = None
         self.pdf_path       = None
+        self.nb_alertes     = 0
 
         self._setup_window()
+        self._build_scrollable_frame()
         self._build_ui()
 
     # ── Fenèt prensipal ───────────────────────────────────
     def _setup_window(self):
         self.root.title("Analyse des Ventes — Université Inuka")
-        self.root.geometry("520x620")
-        self.root.resizable(False, False)
+        self.root.geometry("560x650")
+        self.root.minsize(480, 400)
         self.root.configure(bg=BG)
 
-    # ── Konstri entèfas la ────────────────────────────────
+    # ── Kreye zòn ak scroll ────────────────────────────────
+    def _build_scrollable_frame(self):
+        container = tk.Frame(self.root, bg=BG)
+        container.pack(fill="both", expand=True)
+
+        self.canvas = tk.Canvas(container, bg=BG, highlightthickness=0)
+        scrollbar = tk.Scrollbar(container, orient="vertical",
+                                  command=self.canvas.yview)
+        self.scroll_frame = tk.Frame(self.canvas, bg=BG)
+
+        self.scroll_frame.bind(
+            "<Configure>",
+            lambda e: self.canvas.configure(
+                scrollregion=self.canvas.bbox("all"))
+        )
+
+        self.canvas_window = self.canvas.create_window(
+            (0, 0), window=self.scroll_frame, anchor="nw")
+        self.canvas.configure(yscrollcommand=scrollbar.set)
+
+        self.canvas.pack(side="left", fill="both", expand=True)
+        scrollbar.pack(side="right", fill="y")
+
+        def _on_mousewheel(event):
+            self.canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
+        self.canvas.bind_all("<MouseWheel>", _on_mousewheel)
+
+        def _on_canvas_resize(event):
+            self.canvas.itemconfig(self.canvas_window, width=event.width)
+        self.canvas.bind("<Configure>", _on_canvas_resize)
+
+    # ── Construction de l'interface ────────────────────────
     def _build_ui(self):
+        parent = self.scroll_frame
+
         # Antèt
-        header = tk.Frame(self.root, bg=BLUE, height=80)
+        header = tk.Frame(parent, bg=BLUE, height=80)
         header.pack(fill="x")
         tk.Label(header, text="ANALYSE DES VENTES",
                  font=("Helvetica", 18, "bold"),
@@ -64,12 +102,12 @@ class AnalyseApp:
                  fg="#BBDEFB", bg=BLUE).pack()
 
         # Seksyon chwazi fichier
-        frame_fichier = tk.LabelFrame(self.root, text="  Fichier de données  ",
+        frame_fichier = tk.LabelFrame(parent, text="  Fichier de données  ",
                                        font=("Helvetica", 10, "bold"),
                                        bg=BG, fg=BLUE, padx=15, pady=10)
         frame_fichier.pack(fill="x", padx=20, pady=15)
 
-        tk.Button(frame_fichier, text="📂  Chwazi Fichier",
+        tk.Button(frame_fichier, text="Choisir votre Fichier",
                   font=("Helvetica", 11, "bold"),
                   bg=BLUE, fg=WHITE, activebackground=BLUE_DARK,
                   cursor="hand2", relief="flat", padx=15, pady=8,
@@ -82,20 +120,20 @@ class AnalyseApp:
         self.lbl_fichier.pack(pady=6)
 
         # Bouton analyser
-        tk.Button(self.root, text="▶   ANALYSER",
+        tk.Button(parent, text="▶   ANALYSER",
                   font=("Helvetica", 13, "bold"),
                   bg=GREEN, fg=WHITE, activebackground="#1B5E20",
                   cursor="hand2", relief="flat", padx=20, pady=12,
                   command=self._lanse_analyse).pack(pady=5)
 
-        # Barre pwogresyon (tèks)
-        self.lbl_statut = tk.Label(self.root, text="",
+        # Barre statut
+        self.lbl_statut = tk.Label(parent, text="",
                                     font=("Helvetica", 9, "italic"),
-                                    fg="#1565C0", bg=BG)
+                                    fg=BLUE, bg=BG)
         self.lbl_statut.pack()
 
         # Seksyon rezilta
-        frame_result = tk.LabelFrame(self.root, text="  Résultats  ",
+        frame_result = tk.LabelFrame(parent, text="  Résultats  ",
                                       font=("Helvetica", 10, "bold"),
                                       bg=BG, fg=BLUE, padx=15, pady=10)
         frame_result.pack(fill="x", padx=20, pady=10)
@@ -122,16 +160,31 @@ class AnalyseApp:
             lbl.pack(side="right", padx=8)
             self.resultats[key] = lbl
 
+        # Seksyon bouton yo
+        frame_boutons = tk.Frame(parent, bg=BG)
+        frame_boutons.pack(pady=(10, 25))
+
         # Bouton PDF
-        self.btn_pdf = tk.Button(self.root, text="📄  Ouvri Rapport PDF",
+        self.btn_pdf = tk.Button(frame_boutons, text="📄  Rapport PDF",
                                   font=("Helvetica", 11, "bold"),
-                                  bg="#E65100", fg=WHITE,
+                                  bg=ORANGE, fg=WHITE,
                                   activebackground="#BF360C",
                                   cursor="hand2", relief="flat",
                                   padx=15, pady=10,
                                   command=self._ouvri_pdf,
                                   state="disabled")
-        self.btn_pdf.pack(pady=12)
+        self.btn_pdf.pack(side="left", padx=8)
+
+        # Bouton Alèt
+        self.btn_alerte = tk.Button(frame_boutons, text="⚠  Wè Alèt yo",
+                                     font=("Helvetica", 11, "bold"),
+                                     bg="#F57F17", fg=WHITE,
+                                     activebackground="#E65100",
+                                     cursor="hand2", relief="flat",
+                                     padx=15, pady=10,
+                                     command=self._ouvri_alertes,
+                                     state="disabled")
+        self.btn_alerte.pack(side="left", padx=8)
 
     # ── Aksyon: Chwazi fichier ────────────────────────────
     def _chwazi_fichier(self):
@@ -155,7 +208,6 @@ class AnalyseApp:
             messagebox.showwarning("Atansyon",
                 "Chwazi yon fichier done anvan ou klike Analyser!")
             return
-        # Kouri analiz nan yon thread separe pou pa bloke UI a
         threading.Thread(target=self._analyser, daemon=True).start()
 
     def _analyser(self):
@@ -171,7 +223,7 @@ class AnalyseApp:
         df = convertir_types(df)
         df = nettoyer_donnees(df)
         if not valider_donnees(df):
-            messagebox.showerror("Erè", "Done yo invalide!")
+            messagebox.showerror("Erè", "Données invalide!")
             self._statut("")
             return
 
@@ -182,8 +234,8 @@ class AnalyseApp:
         produits = ajouter_parts(produits)
         par_jour = analyser_par_jour(df)
         par_mois = analyser_par_mois(df)
-        champion  = get_produit_champion(produits)
-        meilleur  = get_meilleur_jour(par_jour)
+        champion = get_produit_champion(produits)
+        meilleur = get_meilleur_jour(par_jour)
 
         self._statut("Kreye grafik yo...")
         graphique_barres(produits)
@@ -193,6 +245,12 @@ class AnalyseApp:
         self._statut("Jenere rapò PDF...")
         exporter_pdf(stats, champion, meilleur, produits, par_mois)
         self.pdf_path = "outputs/rapport_ventes.pdf"
+
+        self._statut("Verifye alèt yo...")
+        alertes = verifier_alertes(df, produits, stats)
+        afficher_alertes(alertes)
+        exporter_alertes(alertes)
+        self.nb_alertes = len(alertes)
 
         # Mete ajou UI a
         self.root.after(0, lambda: self._afficher_resultats(
@@ -214,16 +272,35 @@ class AnalyseApp:
         self.resultats["meilleur_jour"].config(text=meilleur)
 
         self.btn_pdf.config(state="normal")
-        self._statut("✔ Analiz konplè!")
+        self.btn_alerte.config(state="normal")
+
+        if self.nb_alertes == 0:
+            self.lbl_statut.config(
+                text="✔ Analiz konplè — Okenn alèt!",
+                fg=GREEN)
+        elif self.nb_alertes <= 3:
+            self.lbl_statut.config(
+                text=f"✔ Analiz konplè! ⚠ {self.nb_alertes} alèt(s) — atansyon",
+                fg=ORANGE)
+        else:
+            self.lbl_statut.config(
+                text=f"✔ Analiz konplè! 🔴 {self.nb_alertes} alèt(s) — kritik!",
+                fg=RED)
 
     # ── Ouvri PDF ─────────────────────────────────────────
     def _ouvri_pdf(self):
         if self.pdf_path and os.path.exists(self.pdf_path):
             os.startfile(self.pdf_path)
 
+    # ── Ouvri Alèt yo ────────────────────────────────────
+    def _ouvri_alertes(self):
+        chemin = "outputs/alertes.txt"
+        if os.path.exists(chemin):
+            os.startfile(chemin)
+
     # ── Statut mesaj ──────────────────────────────────────
     def _statut(self, msg):
-        self.root.after(0, lambda: self.lbl_statut.config(text=msg))
+        self.root.after(0, lambda: self.lbl_statut.config(text=msg, fg=BLUE))
 
 
 # ── Lanse aplikasyon an ───────────────────────────────────
