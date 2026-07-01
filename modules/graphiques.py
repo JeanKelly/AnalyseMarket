@@ -6,6 +6,8 @@
 # =============================================================
 
 import matplotlib.pyplot as plt
+import pandas as pd
+
 import os
 
 # Créye dossier outputs si li pa egziste
@@ -95,3 +97,96 @@ def graphique_lignes(par_mois_df):
     plt.savefig("outputs/lignes_mensuelles.png", dpi=150)
     plt.close()
     print("  ✔ Graphique lignes sauvegardé : outputs/lignes_mensuelles.png")
+def graphique_comparatif(df: pd.DataFrame):
+    """
+    Graphique comparatif : évolution de chaque produit
+    sur tous les mois dans un seul graphique.
+
+    Paramètre:
+        df (DataFrame) : données avec colonnes date et revenu
+    """
+    import matplotlib.pyplot as plt
+
+    df = df.copy()
+    df["mois"] = df["date"].dt.to_period("M").astype(str)
+
+    produits = df["produit"].unique()
+
+    plt.figure(figsize=(12, 6))
+    for produit in produits:
+        data = (
+            df[df["produit"] == produit]
+            .groupby("mois")["revenu"]
+            .sum()
+            .reset_index()
+        )
+        plt.plot(
+            data["mois"],
+            data["revenu"],
+            marker="o",
+            linewidth=2,
+            markersize=6,
+            label=produit
+        )
+
+    plt.title("Évolution comparative des produits par mois",
+              fontsize=14, fontweight="bold")
+    plt.xlabel("Mois")
+    plt.ylabel("Revenu (HTG)")
+    plt.xticks(rotation=45)
+    plt.legend(title="Produits", loc="upper right")
+    plt.grid(True, linestyle="--", alpha=0.4)
+    plt.tight_layout()
+    plt.savefig("outputs/comparatif_produits.png", dpi=150)
+    plt.close()
+    print("  ✔ Graphique comparatif sauvegardé : outputs/comparatif_produits.png")
+
+
+def graphique_barres_empilees(df: pd.DataFrame):
+    """
+    Graphique barres empilées : contribution de chaque produit
+    par mois.
+
+    Paramètre:
+        df (DataFrame) : données avec colonnes date et revenu
+    """
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    df = df.copy()
+    df["mois"] = df["date"].dt.to_period("M").astype(str)
+
+    pivot = (
+        df.groupby(["mois", "produit"])["revenu"]
+        .sum()
+        .unstack(fill_value=0)
+    )
+
+    mois     = pivot.index.tolist()
+    produits = pivot.columns.tolist()
+    couleurs = ["steelblue", "coral", "gold",
+                "mediumseagreen", "plum", "tomato"]
+
+    x      = np.arange(len(mois))
+    bottom = np.zeros(len(mois))
+
+    plt.figure(figsize=(12, 6))
+    for i, produit in enumerate(produits):
+        valeurs = pivot[produit].values
+        plt.bar(x, valeurs, bottom=bottom,
+                label=produit,
+                color=couleurs[i % len(couleurs)],
+                edgecolor="white", linewidth=0.5)
+        bottom += valeurs
+
+    plt.title("Contribution des produits par mois (barres empilées)",
+              fontsize=14, fontweight="bold")
+    plt.xlabel("Mois")
+    plt.ylabel("Revenu total (HTG)")
+    plt.xticks(x, mois, rotation=45)
+    plt.legend(title="Produits", loc="upper right")
+    plt.grid(True, axis="y", linestyle="--", alpha=0.4)
+    plt.tight_layout()
+    plt.savefig("outputs/barres_empilees.png", dpi=150)
+    plt.close()
+    print("  ✔ Graphique barres empilées sauvegardé : outputs/barres_empilees.png")

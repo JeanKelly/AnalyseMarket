@@ -17,7 +17,8 @@ from modules.calculs    import (
     analyser_par_mois
 )
 from modules.graphiques import (
-    graphique_barres, graphique_camembert, graphique_lignes
+    graphique_barres, graphique_camembert, graphique_lignes,
+    graphique_comparatif, graphique_barres_empilees
 )
 from modules.rapport import (
     entete_rapport, generer_rapport, pied_rapport, exporter_pdf
@@ -90,7 +91,8 @@ if __name__ == "__main__":
     graphique_barres(produits)
     graphique_camembert(produits)
     graphique_lignes(par_mois)
-
+    graphique_comparatif(df)
+    graphique_barres_empilees(df)
     # ══════════════════════════════════════════════════════
     # ETAPE 5 : RAPPORT TERMINAL
     # Affiche rapport complet avec statistiques finales

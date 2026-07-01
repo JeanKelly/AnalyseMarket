@@ -166,9 +166,11 @@ def exporter_pdf(stats, champion, meilleur_jour, produits_df, par_mois_df):
     # ── Grafik yo ──────────────────────────────────
     story.append(Paragraph("<b>Graphiques</b>", styles["Heading2"]))
     for img_path, legende in [
-        ("outputs/barres_produits.png",    "Revenu total par produit"),
+        ("outputs/barres_produits.png", "Revenu total par produit"),
         ("outputs/camembert_produits.png", "Parts de marché par produit"),
-        ("outputs/lignes_mensuelles.png",  "Évolution mensuelle des ventes"),
+        ("outputs/lignes_mensuelles.png", "Évolution mensuelle des ventes"),
+        ("outputs/comparatif_produits.png", "Évolution comparative des produits"),
+        ("outputs/barres_empilees.png", "Contribution des produits par mois"),
     ]:
         if os.path.exists(img_path):
             story.append(Paragraph(legende, styles["Italic"]))

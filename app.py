@@ -19,7 +19,8 @@ from modules.calculs    import (
     analyser_par_mois
 )
 from modules.graphiques import (
-    graphique_barres, graphique_camembert, graphique_lignes
+    graphique_barres, graphique_camembert, graphique_lignes,
+    graphique_comparatif, graphique_barres_empilees
 )
 from modules.rapport import (
     entete_rapport, generer_rapport, pied_rapport, exporter_pdf
@@ -189,9 +190,9 @@ class AnalyseApp:
     # ── Aksyon: Chwazi fichier ────────────────────────────
     def _chwazi_fichier(self):
         chemin = filedialog.askopenfilename(
-            title="Chwazi fichier ventes ou a",
+            title="Choisir votre fichier",
             filetypes=[
-                ("Tout fichier sipòte", "*.csv *.txt *.xlsx *.xls"),
+                ("Les Fichier supporte", "*.csv *.txt *.xlsx *.xls"),
                 ("CSV files",   "*.csv"),
                 ("Excel files", "*.xlsx *.xls"),
                 ("Text files",  "*.txt"),
@@ -237,16 +238,18 @@ class AnalyseApp:
         champion = get_produit_champion(produits)
         meilleur = get_meilleur_jour(par_jour)
 
-        self._statut("Kreye grafik yo...")
+        self._statut("Creer les graphique...")
         graphique_barres(produits)
         graphique_camembert(produits)
         graphique_lignes(par_mois)
+        graphique_comparatif(df)
+        graphique_barres_empilees(df)
 
-        self._statut("Jenere rapò PDF...")
+        self._statut("Generer le raport PDF...")
         exporter_pdf(stats, champion, meilleur, produits, par_mois)
         self.pdf_path = "outputs/rapport_ventes.pdf"
 
-        self._statut("Verifye alèt yo...")
+        self._statut("Verifier les alerte yo...")
         alertes = verifier_alertes(df, produits, stats)
         afficher_alertes(alertes)
         exporter_alertes(alertes)
