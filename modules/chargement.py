@@ -2,17 +2,77 @@
 # MODULE  : chargement.py
 # AUTEUR  : Jean-Kelly
 # PROJET  : Analyse des Ventes — Université Inuka
-# VERSION : 2.0 — Chargement universel (CSV, TXT, Excel)
+# VERSION : 2.1 — Chargement universel (CSV, TXT, Excel) + alias colonnes
 # =============================================================
 
 import pandas as pd
 import os
+import unicodedata
 
 
 # ----------------------------------------------------------
 # COLONNES REQUISES pour le projet ventes
 # ----------------------------------------------------------
 COLONNES_REQUISES = ["date", "produit", "quantite", "prix_unitaire"]
+
+
+# ----------------------------------------------------------
+# ALIAS DE COLONNES — variantes acceptées pour chaque colonne
+# ----------------------------------------------------------
+ALIAS_COLONNES = {
+    "date":          ["date", "dates", "jour", "jours"],
+    "produit":       ["produit", "produits", "prod", "prd", "article", "item"],
+    "quantite":      ["quantite", "quantites", "qte", "qty", "quantité", "quantités"],
+    "prix_unitaire": ["prix_unitaire", "prix", "prix_unit", "pu",
+                       "prixunitaire", "prix unitaire", "unit_price"],
+}
+
+
+def _normaliser_texte(texte: str) -> str:
+    """
+    Nettoie un nom de colonne pour comparaison : retire les accents,
+    met en minuscule, remplace espaces/tirets par underscore.
+
+    Paramètre:
+        texte (str) : texte à normaliser
+
+    Retourne:
+        str : texte normalisé
+    """
+    texte = str(texte).strip().lower()
+    texte = unicodedata.normalize("NFKD", texte).encode("ascii", "ignore").decode("utf-8")
+    texte = texte.replace(" ", "_").replace("-", "_")
+    return texte
+
+
+def renommer_colonnes(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Renomme automatiquement les colonnes du fichier vers les noms
+    standards (date, produit, quantite, prix_unitaire), même si
+    l'utilisateur a utilisé des abréviations ou des majuscules
+    (ex: 'Prd', 'QTE', 'Prix Unitaire', 'DATE').
+
+    Paramètre:
+        df (DataFrame) : données chargées, colonnes brutes
+
+    Retourne:
+        pd.DataFrame : données avec colonnes renommées si reconnues
+    """
+    df = df.copy()
+    mapping = {}
+
+    for colonne_originale in df.columns:
+        cle = _normaliser_texte(colonne_originale)
+        for nom_standard, variantes in ALIAS_COLONNES.items():
+            if cle in [_normaliser_texte(v) for v in variantes]:
+                mapping[colonne_originale] = nom_standard
+                break
+
+    if mapping:
+        df = df.rename(columns=mapping)
+        print(f"  [INFO] Colonnes renommées automatiquement : {mapping}")
+
+    return df
 
 
 def detecter_format(chemin: str) -> str:
@@ -92,7 +152,8 @@ def valider_colonnes(df: pd.DataFrame) -> bool:
 
     if manquantes:
         print(f"[ERREUR] Colonnes manquantes : {manquantes}")
-        print(f"  Colonnes trouvées : {list(df.columns)}")
+        print(f"  Colonnes trouvées dans le fichier : {list(df.columns)}")
+        print(f"  Colonnes attendues (ou leurs abréviations) : {COLONNES_REQUISES}")
         return False
 
     if df.empty:
@@ -127,6 +188,9 @@ def charger_donnees(chemin: str) -> pd.DataFrame:
     if df is None:
         return None
 
+    # 1.5 Renommer les colonnes reconnues (abréviations, majuscules, etc.)
+    df = renommer_colonnes(df)
+
     # 2. Valider les colonnes requises
     if not valider_colonnes(df):
         return None
@@ -139,7 +203,7 @@ def charger_donnees(chemin: str) -> pd.DataFrame:
     print("\n  Types de colonnes détectés :")
     print(df.dtypes)
     print("=" * 50)
-    print("  ✔ Fichier chargé avec succès !")
+    print("   Fichier chargé avec succès !")
     print("=" * 50)
 
     return df
